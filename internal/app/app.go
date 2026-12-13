@@ -281,6 +281,7 @@ type App struct {
 	chatHistory               []string
 	chatHistoryIndex          int
 	chatDraft                 string
+	tradeChatReadyAt          float64
 	chatItems                 []chatItemDraft
 
 	npcDefs           map[sdata.NPCKey]sdata.NPC

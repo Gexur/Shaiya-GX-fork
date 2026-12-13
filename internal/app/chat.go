@@ -181,6 +181,17 @@ func (a *App) updateChat(in *platform.Input) bool {
 				a.chatOpen = false
 				return true
 			}
+			if channel == proto.ChannelTrade && !a.state.Self.IsGM && !strings.HasPrefix(text, "/") {
+				if slot, ok := a.selfSlot(); ok && slot.Level < tradeChatMinLevel {
+					a.chatOpen = false
+					return true
+				}
+				if a.clock < a.tradeChatReadyAt {
+					a.chatOpen = false
+					return true
+				}
+				a.tradeChatReadyAt = a.clock + tradeChatDelay
+			}
 			packet := proto.ChatPacket(channel, false, chatBody(text, len(slots) > 0))
 			if channel == 5 {
 				recipient := strings.TrimSpace(a.chatUI.Recipient)
@@ -212,6 +223,11 @@ func (a *App) openChatComposer() {
 	}
 	a.chatHistoryIndex, a.chatDraft = len(a.chatHistory), ""
 }
+
+const (
+	tradeChatMinLevel = 10
+	tradeChatDelay    = 5
+)
 
 func (a *App) recentWhisperRecipients() []string {
 	if a.state == nil {
